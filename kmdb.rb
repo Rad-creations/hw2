@@ -155,8 +155,8 @@ puts "======"
 puts ""
 
 # Query the movies data and loop through the results to display the movies output.
-# Eager-load studio to avoid N+1 queries
-Movie.includes(:studio).each do |movie|
+# joins(:studio) generates an explicit INNER JOIN — matches the hw1 SQL pattern
+Movie.joins(:studio).each do |movie|
   puts "#{movie.title.ljust(23)}#{movie.year_released.to_s.ljust(15)}#{movie.rated.ljust(7)}#{movie.studio.name}"
 end
 
@@ -167,11 +167,9 @@ puts "========"
 puts ""
 
 # Query the cast data and loop through the results to display the cast output for each movie.
-# Eager-load roles and their actors
-Movie.includes(roles: :actor).each do |movie|
-  movie.roles.each do |role|
-    puts "#{movie.title.ljust(23)}#{role.actor.name.ljust(22)}#{role.character_name}"
-  end
+# Query FROM roles with explicit INNER JOINs to movies and actors — matches the hw1 SQL pattern
+Role.joins(:movie, :actor).each do |role|
+  puts "#{role.movie.title.ljust(23)}#{role.actor.name.ljust(22)}#{role.character_name}"
 end
 
 # Prints a header for the agent's list of represented actors output
@@ -181,7 +179,7 @@ puts "===================="
 puts ""
 
 # Query the actor data and loop through the results to display the agent's list of represented actors output.
-# joins(:agent) does an explicit INNER JOIN — only returns actors that have an agent
+# joins(:agent) generates an explicit INNER JOIN — only returns actors that have an agent
 Actor.joins(:agent).each do |actor|
   puts actor.name
 end
