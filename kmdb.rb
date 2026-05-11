@@ -77,7 +77,7 @@
 
 # Delete existing data, so you'll start fresh each time this script is run.
 # Use `Model.destroy_all` code.
-Character.destroy_all
+Role.destroy_all
 Movie.destroy_all
 Actor.destroy_all
 Agent.destroy_all
@@ -93,7 +93,7 @@ Studio.destroy_all
 warner_bros = Studio.create!(name: "Warner Bros.")
 
 # Agents
-wme = Agent.create!(name: "William Morris Endeavor")
+ari_emanuel = Agent.create!(name: "Ari Emanuel")
 
 # Movies
 batman_begins = Movie.create!(
@@ -116,7 +116,7 @@ dark_knight_rises = Movie.create!(
 )
 
 # Actors (Christian Bale is the only one with an agent)
-christian_bale       = Actor.create!(name: "Christian Bale", agent: wme)
+christian_bale       = Actor.create!(name: "Christian Bale", agent: ari_emanuel)
 michael_caine        = Actor.create!(name: "Michael Caine")
 liam_neeson          = Actor.create!(name: "Liam Neeson")
 katie_holmes         = Actor.create!(name: "Katie Holmes")
@@ -128,26 +128,26 @@ tom_hardy            = Actor.create!(name: "Tom Hardy")
 joseph_gordon_levitt = Actor.create!(name: "Joseph Gordon-Levitt")
 anne_hathaway        = Actor.create!(name: "Anne Hathaway")
 
-# Characters — Batman Begins
-Character.create!(name: "Bruce Wayne",         movie: batman_begins, actor: christian_bale)
-Character.create!(name: "Alfred",              movie: batman_begins, actor: michael_caine)
-Character.create!(name: "Ra's Al Ghul",        movie: batman_begins, actor: liam_neeson)
-Character.create!(name: "Rachel Dawes",        movie: batman_begins, actor: katie_holmes)
-Character.create!(name: "Commissioner Gordon", movie: batman_begins, actor: gary_oldman)
+# Roles — Batman Begins
+Role.create!(character_name: "Bruce Wayne",         movie: batman_begins, actor: christian_bale)
+Role.create!(character_name: "Alfred",              movie: batman_begins, actor: michael_caine)
+Role.create!(character_name: "Ra's Al Ghul",        movie: batman_begins, actor: liam_neeson)
+Role.create!(character_name: "Rachel Dawes",        movie: batman_begins, actor: katie_holmes)
+Role.create!(character_name: "Commissioner Gordon", movie: batman_begins, actor: gary_oldman)
 
-# Characters — The Dark Knight
-Character.create!(name: "Bruce Wayne",  movie: dark_knight, actor: christian_bale)
-Character.create!(name: "Joker",        movie: dark_knight, actor: heath_ledger)
-Character.create!(name: "Harvey Dent",  movie: dark_knight, actor: aaron_eckhart)
-Character.create!(name: "Alfred",       movie: dark_knight, actor: michael_caine)
-Character.create!(name: "Rachel Dawes", movie: dark_knight, actor: maggie_gyllenhaal)
+# Roles — The Dark Knight
+Role.create!(character_name: "Bruce Wayne",  movie: dark_knight, actor: christian_bale)
+Role.create!(character_name: "Joker",        movie: dark_knight, actor: heath_ledger)
+Role.create!(character_name: "Harvey Dent",  movie: dark_knight, actor: aaron_eckhart)
+Role.create!(character_name: "Alfred",       movie: dark_knight, actor: michael_caine)
+Role.create!(character_name: "Rachel Dawes", movie: dark_knight, actor: maggie_gyllenhaal)
 
-# Characters — The Dark Knight Rises
-Character.create!(name: "Bruce Wayne",         movie: dark_knight_rises, actor: christian_bale)
-Character.create!(name: "Commissioner Gordon", movie: dark_knight_rises, actor: gary_oldman)
-Character.create!(name: "Bane",                movie: dark_knight_rises, actor: tom_hardy)
-Character.create!(name: "John Blake",          movie: dark_knight_rises, actor: joseph_gordon_levitt)
-Character.create!(name: "Selina Kyle",         movie: dark_knight_rises, actor: anne_hathaway)
+# Roles — The Dark Knight Rises
+Role.create!(character_name: "Bruce Wayne",         movie: dark_knight_rises, actor: christian_bale)
+Role.create!(character_name: "Commissioner Gordon", movie: dark_knight_rises, actor: gary_oldman)
+Role.create!(character_name: "Bane",                movie: dark_knight_rises, actor: tom_hardy)
+Role.create!(character_name: "John Blake",          movie: dark_knight_rises, actor: joseph_gordon_levitt)
+Role.create!(character_name: "Selina Kyle",         movie: dark_knight_rises, actor: anne_hathaway)
 
 # Prints a header for the movies output
 puts "Movies"
@@ -167,10 +167,10 @@ puts "========"
 puts ""
 
 # Query the cast data and loop through the results to display the cast output for each movie.
-# Eager-load characters and their actors
-Movie.includes(characters: :actor).each do |movie|
-  movie.characters.each do |character|
-    puts "#{movie.title.ljust(23)}#{character.actor.name.ljust(22)}#{character.name}"
+# Eager-load roles and their actors
+Movie.includes(roles: :actor).each do |movie|
+  movie.roles.each do |role|
+    puts "#{movie.title.ljust(23)}#{role.actor.name.ljust(22)}#{role.character_name}"
   end
 end
 

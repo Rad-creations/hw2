@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_11_043157) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_11_044858) do
   create_table "actors", force: :cascade do |t|
     t.integer "agent_id"
     t.datetime "created_at", null: false
@@ -25,16 +25,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_11_043157) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "characters", force: :cascade do |t|
-    t.integer "actor_id"
-    t.datetime "created_at", null: false
-    t.integer "movie_id"
-    t.string "name"
-    t.datetime "updated_at", null: false
-    t.index ["actor_id"], name: "index_characters_on_actor_id"
-    t.index ["movie_id"], name: "index_characters_on_movie_id"
-  end
-
   create_table "movies", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "rated"
@@ -45,6 +35,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_11_043157) do
     t.index ["studio_id"], name: "index_movies_on_studio_id"
   end
 
+  create_table "roles", force: :cascade do |t|
+    t.integer "actor_id"
+    t.string "character_name"
+    t.datetime "created_at", null: false
+    t.integer "movie_id"
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_roles_on_actor_id"
+    t.index ["movie_id"], name: "index_roles_on_movie_id"
+  end
+
   create_table "studios", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
@@ -52,7 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_11_043157) do
   end
 
   add_foreign_key "actors", "agents"
-  add_foreign_key "characters", "actors"
-  add_foreign_key "characters", "movies"
   add_foreign_key "movies", "studios"
+  add_foreign_key "roles", "actors"
+  add_foreign_key "roles", "movies"
 end
