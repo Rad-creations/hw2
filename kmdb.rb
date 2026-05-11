@@ -77,14 +77,77 @@
 
 # Delete existing data, so you'll start fresh each time this script is run.
 # Use `Model.destroy_all` code.
-# TODO!
+Character.destroy_all
+Movie.destroy_all
+Actor.destroy_all
+Agent.destroy_all
+Studio.destroy_all
 
 # Generate models and tables, according to the domain model.
-# TODO!
+# (Done via `rails generate model` commands and `rails db:migrate` — see migrations in db/migrate/)
 
 # Insert data into the database that reflects the sample data shown above.
 # Do not use hard-coded foreign key IDs.
-# TODO!
+
+# Studios
+warner_bros = Studio.create!(name: "Warner Bros.")
+
+# Agents
+wme = Agent.create!(name: "William Morris Endeavor")
+
+# Movies
+batman_begins = Movie.create!(
+  title: "Batman Begins",
+  year_released: 2005,
+  rated: "PG-13",
+  studio: warner_bros
+)
+dark_knight = Movie.create!(
+  title: "The Dark Knight",
+  year_released: 2008,
+  rated: "PG-13",
+  studio: warner_bros
+)
+dark_knight_rises = Movie.create!(
+  title: "The Dark Knight Rises",
+  year_released: 2012,
+  rated: "PG-13",
+  studio: warner_bros
+)
+
+# Actors (Christian Bale is the only one with an agent)
+christian_bale       = Actor.create!(name: "Christian Bale", agent: wme)
+michael_caine        = Actor.create!(name: "Michael Caine")
+liam_neeson          = Actor.create!(name: "Liam Neeson")
+katie_holmes         = Actor.create!(name: "Katie Holmes")
+gary_oldman          = Actor.create!(name: "Gary Oldman")
+heath_ledger         = Actor.create!(name: "Heath Ledger")
+aaron_eckhart        = Actor.create!(name: "Aaron Eckhart")
+maggie_gyllenhaal    = Actor.create!(name: "Maggie Gyllenhaal")
+tom_hardy            = Actor.create!(name: "Tom Hardy")
+joseph_gordon_levitt = Actor.create!(name: "Joseph Gordon-Levitt")
+anne_hathaway        = Actor.create!(name: "Anne Hathaway")
+
+# Characters — Batman Begins
+Character.create!(name: "Bruce Wayne",         movie: batman_begins, actor: christian_bale)
+Character.create!(name: "Alfred",              movie: batman_begins, actor: michael_caine)
+Character.create!(name: "Ra's Al Ghul",        movie: batman_begins, actor: liam_neeson)
+Character.create!(name: "Rachel Dawes",        movie: batman_begins, actor: katie_holmes)
+Character.create!(name: "Commissioner Gordon", movie: batman_begins, actor: gary_oldman)
+
+# Characters — The Dark Knight
+Character.create!(name: "Bruce Wayne",  movie: dark_knight, actor: christian_bale)
+Character.create!(name: "Joker",        movie: dark_knight, actor: heath_ledger)
+Character.create!(name: "Harvey Dent",  movie: dark_knight, actor: aaron_eckhart)
+Character.create!(name: "Alfred",       movie: dark_knight, actor: michael_caine)
+Character.create!(name: "Rachel Dawes", movie: dark_knight, actor: maggie_gyllenhaal)
+
+# Characters — The Dark Knight Rises
+Character.create!(name: "Bruce Wayne",         movie: dark_knight_rises, actor: christian_bale)
+Character.create!(name: "Commissioner Gordon", movie: dark_knight_rises, actor: gary_oldman)
+Character.create!(name: "Bane",                movie: dark_knight_rises, actor: tom_hardy)
+Character.create!(name: "John Blake",          movie: dark_knight_rises, actor: joseph_gordon_levitt)
+Character.create!(name: "Selina Kyle",         movie: dark_knight_rises, actor: anne_hathaway)
 
 # Prints a header for the movies output
 puts "Movies"
@@ -92,7 +155,10 @@ puts "======"
 puts ""
 
 # Query the movies data and loop through the results to display the movies output.
-# TODO!
+# Eager-load studio to avoid N+1 queries
+Movie.includes(:studio).each do |movie|
+  puts "#{movie.title.ljust(23)}#{movie.year_released.to_s.ljust(15)}#{movie.rated.ljust(7)}#{movie.studio.name}"
+end
 
 # Prints a header for the cast output
 puts ""
@@ -101,7 +167,12 @@ puts "========"
 puts ""
 
 # Query the cast data and loop through the results to display the cast output for each movie.
-# TODO!
+# Eager-load characters and their actors
+Movie.includes(characters: :actor).each do |movie|
+  movie.characters.each do |character|
+    puts "#{movie.title.ljust(23)}#{character.actor.name.ljust(22)}#{character.name}"
+  end
+end
 
 # Prints a header for the agent's list of represented actors output
 puts ""
@@ -110,4 +181,7 @@ puts "===================="
 puts ""
 
 # Query the actor data and loop through the results to display the agent's list of represented actors output.
-# TODO!
+# joins(:agent) does an explicit INNER JOIN — only returns actors that have an agent
+Actor.joins(:agent).each do |actor|
+  puts actor.name
+end
